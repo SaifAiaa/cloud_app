@@ -19,7 +19,6 @@
   </style>
 </head>
 <body class="min-h-screen text-slate-100">
-  <!-- Header -->
   <header class="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-xl border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -61,7 +60,6 @@
   </header>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <!-- Sidebar -->
     <aside class="lg:col-span-3 space-y-2">
       {% set cats = [
         ('all', 'جميع الملفات', stats.all, 'text-sky-400'),
@@ -85,7 +83,6 @@
       </div>
     </aside>
 
-    <!-- Main -->
     <main class="lg:col-span-9 space-y-6">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
@@ -99,7 +96,6 @@
         {% endif %}
       {% endwith %}
 
-      <!-- Upload Box -->
       <form
         method="POST"
         action="{{ url_for('upload') }}"
@@ -128,7 +124,6 @@
         </div>
       </form>
 
-      <!-- Visual Gallery for Images -->
       {% if gallery_images and active_category != 'trash' %}
         <section class="bg-slate-900/75 border border-white/10 rounded-3xl p-5 space-y-4">
           <div class="flex items-center justify-between">
@@ -176,7 +171,6 @@
         </section>
       {% endif %}
 
-      <!-- All Files Table -->
       <section class="bg-slate-900/75 border border-white/10 rounded-3xl overflow-hidden">
         <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
           <h3 class="text-sm font-extrabold text-white">
@@ -265,7 +259,6 @@
     </main>
   </div>
 
-  <!-- Lightbox Modal -->
   <div id="lightbox" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4" onclick="closeLightbox()">
     <div class="max-w-3xl w-full bg-slate-900 border border-white/10 rounded-3xl p-4 space-y-3" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between">
