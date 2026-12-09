@@ -1,290 +1,267 @@
+import json
 import os
-from flask import Flask, render_template_string, request, redirect, url_for, session, send_from_directory
+import sqlite3
+import uuid
+from datetime import datetime
+from functools import wraps
+from flask import (
+    Flask, render_template, request, redirect,
+    url_for, session, send_from_directory, flash, abort
+)
+from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', 'cyber_cloud_key_2026')
+app.secret_key = os.environ.get("SECRET_KEY", "aether-vip-cloud-2026-key")
 
-# بيانات الدخول المعينة للدكتور
-USER_CREDENTIALS = {
-    'DrKarim': 'cloud2026'
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+STORAGE_DIR = os.path.join(BASE_DIR, "storage")
+TRASH_DIR = os.path.join(BASE_DIR, "trash")
+DB_PATH = os.path.join(BASE_DIR, "cloud_data.db")
+
+os.makedirs(STORAGE_DIR, exist_ok=True)
+os.makedirs(TRASH_DIR, exist_ok=True)
+
+app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024
+
+ALLOWED_CATEGORIES = {
+    "images": {"png", "jpg", "jpeg", "gif", "webp"},
+    "pdf": {"pdf"},
+    "powerpoint": {"ppt", "pptx"},
+    "excel": {"xls", "xlsx", "csv"},
 }
+ALL_ALLOWED_EXTENSIONS = set().union(*ALLOWED_CATEGORIES.values())
 
-UPLOAD_FOLDER = os.path.join('static', 'uploads')
-ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
-def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-# قالب تسجيل الدخول
-LOGIN_TEMPLATE = """
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول - السحابة الشخصية</title>
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #090d16; color: #f8fafc; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .card { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(10px); padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 340px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
-        h2 { margin-bottom: 8px; color: #38bdf8; }
-        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
-        button { width: 100%; padding: 12px; background: linear-gradient(135deg, #0284c7, #0369a1); border: none; color: white; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 10px; }
-        button:hover { background: #0ea5e9; }
-        .error { color: #f87171; font-size: 13px; margin-top: 10px; background: rgba(239, 68, 68, 0.1); padding: 8px; border-radius: 6px; }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <h2>☁️ Cloud Storage</h2>
-        <p style="font-size: 13px; color: #94a3b8;">منصة تخزين سحابية آمنة</p>
-        {% if error %}<div class="error">{{ error }}</div>{% endif %}
-        <form method="POST">
-            <input type="text" name="username" placeholder="اسم المستخدم" required autocomplete="off">
-            <input type="password" name="password" placeholder="كلمة المرور" required>
-            <button type="submit">تسجيل الدخول للسحابة</button>
-        </form>
-    </div>
-</body>
-</html>
-"""
+def init_db():
+    with get_db() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS files (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                owner TEXT NOT NULL,
+                stored_name TEXT UNIQUE NOT NULL,
+                original_name TEXT NOT NULL,
+                category TEXT NOT NULL,
+                ext TEXT NOT NULL,
+                size_bytes INTEGER NOT NULL,
+                uploaded_at TEXT NOT NULL,
+                is_trashed INTEGER NOT NULL DEFAULT 0,
+                trashed_at TEXT
+            )
+        """)
+        # إنشاء حساب افتراضي للدكتور إذا لم يكن موجوداً
+        existing = conn.execute("SELECT id FROM users WHERE username = ?", ("DrKarim",)).fetchone()
+        if not existing:
+            conn.execute(
+                "INSERT INTO users (username, password_hash, created_at) VALUES (?, ?, ?)",
+                ("DrKarim", generate_password_hash("cloud2026"), datetime.now().strftime("%Y-%m-%d %H:%M"))
+            )
+        conn.commit()
 
-# قالب لوحة التحكم الحديث الشامل مع خاصية الحذف الفعالة
-DASHBOARD_TEMPLATE = """
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة التخزين السحابي الحديثة</title>
-    <style>
-        :root {
-            --bg-color: #090d16;
-            --panel-bg: rgba(30, 41, 59, 0.7);
-            --border-color: rgba(255, 255, 255, 0.1);
-            --primary: #38bdf8;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-        }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-color);
-            background-image: radial-gradient(circle at 10% 20%, rgba(2, 132, 199, 0.1) 0%, transparent 40%),
-                              radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
-            color: var(--text-main);
-            margin: 0;
-            padding: 30px;
-            min-height: 100vh;
-            box-sizing: border-box;
-        }
+init_db()
 
-        .container { max-width: 1100px; margin: 0 auto; }
 
-        .header {
-            display: flex; justify-content: space-between; align-items: center;
-            background: var(--panel-bg); backdrop-filter: blur(12px);
-            padding: 20px 30px; border-radius: 16px; border: 1px solid var(--border-color);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); margin-bottom: 30px;
-        }
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if "user" not in session:
+            return redirect(url_for("auth"))
+        return f(*args, **kwargs)
+    return decorated_function
 
-        .header h2 { margin: 0; font-size: 22px; color: #38bdf8; }
 
-        .user-info { display: flex; align-items: center; gap: 15px; font-size: 14px; color: var(--text-muted); }
-        .user-info b { color: #38bdf8; }
+def allowed_file(filename: str) -> bool:
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALL_ALLOWED_EXTENSIONS
 
-        .btn-logout {
-            background: rgba(239, 68, 68, 0.2); color: #f87171;
-            padding: 8px 18px; border-radius: 8px; text-decoration: none;
-            font-size: 13px; font-weight: 600; border: 1px solid rgba(239, 68, 68, 0.4);
-        }
-        .btn-logout:hover { background: #ef4444; color: white; }
 
-        .upload-card {
-            background: var(--panel-bg); backdrop-filter: blur(12px);
-            padding: 35px; border-radius: 16px; border: 1px solid var(--border-color);
-            text-align: center; margin-bottom: 40px;
-        }
+def detect_category(ext: str) -> str:
+    ext = ext.lower()
+    for cat, exts in ALLOWED_CATEGORIES.items():
+        if ext in exts:
+            return cat
+    return "other"
 
-        .upload-btn-wrapper {
-            display: inline-block; cursor: pointer; border: 2px dashed rgba(56, 189, 248, 0.4);
-            padding: 25px 40px; border-radius: 12px; background: rgba(2, 132, 199, 0.03); width: 100%; max-width: 450px; box-sizing: border-box;
-        }
 
-        .submit-btn {
-            background: linear-gradient(135deg, #0284c7, #0369a1); border: none; color: white;
-            padding: 12px 30px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 20px;
-        }
+def format_size(size_bytes: int) -> str:
+    if size_bytes < 1024:
+        return f"{size_bytes} B"
+    elif size_bytes < 1024 ** 2:
+        return f"{size_bytes / 1024:.1f} KB"
+    elif size_bytes < 1024 ** 3:
+        return f"{size_bytes / (1024 ** 2):.1f} MB"
+    return f"{size_bytes / (1024 ** 3):.2f} GB"
 
-        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
 
-        .img-card {
-            background: var(--panel-bg); backdrop-filter: blur(12px); border-radius: 14px;
-            overflow: hidden; border: 1px solid var(--border-color); transition: transform 0.3s;
-        }
-        .img-card:hover { transform: translateY(-5px); border-color: rgba(56, 189, 248, 0.4); }
+@app.route("/", methods=["GET"])
+@app.route("/auth", methods=["GET", "POST"])
+def auth():
+    if "user" in session:
+        return redirect(url_for("dashboard"))
 
-        .img-container { width: 100%; height: 170px; overflow: hidden; background: #000; cursor: pointer; }
-        .img-card img { width: 100%; height: 100%; object-fit: cover; }
+    active_tab = request.args.get("tab", "login")
 
-        .img-info { padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; }
-        .actions { display: flex; gap: 8px; align-items: center; }
-        .badge-view { font-size: 11px; background: rgba(56, 189, 248, 0.15); color: var(--primary); padding: 5px 10px; border-radius: 6px; cursor: pointer; }
-        .badge-delete { font-size: 11px; background: rgba(239, 68, 68, 0.15); color: #f87171; padding: 5px 10px; border-radius: 6px; text-decoration: none; border: 1px solid rgba(239, 68, 68, 0.3); font-weight: 600; }
-        .badge-delete:hover { background: #ef4444; color: white; }
+    if request.method == "POST":
+        action = request.form.get("action", "login")
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
 
-        /* Modal */
-        .modal {
-            display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); justify-content: center; align-items: center; flex-direction: column;
-        }
-        .modal-controls { position: absolute; top: 20px; display: flex; gap: 12px; z-index: 1001; }
-        .modal-btn { background: rgba(255, 255, 255, 0.2); color: white; border: 1px solid rgba(255, 255, 255, 0.3); padding: 8px 16px; border-radius: 8px; cursor: pointer; }
-        .modal-btn.close-btn { background: rgba(239, 68, 68, 0.7); }
-        .modal-img-wrapper { max-width: 90%; max-height: 80vh; overflow: auto; margin-top: 50px; }
-        .modal-content { max-width: 100%; max-height: 80vh; border-radius: 10px; transition: transform 0.25s ease; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h2>🛡️ Cloud Storage Platform</h2>
-            <div class="user-info">
-                <span>المستخدم الحالي: <b>{{ username }}</b></span>
-                <a href="{{ url_for('logout') }}" class="btn-logout">تسجيل خروج</a>
-            </div>
-        </div>
+        if not username or not password:
+            flash("يرجى إدخال اسم المستخدم وكلمة المرور.", "error")
+            return render_template("auth.html", active_tab=action)
 
-        <div class="upload-card">
-            <h3>رفع ملف أو صورة جديدة</h3>
-            <p>قم باختيار صورة من جهازك لتخزينها فوراً على السيرفر السحابي</p>
-            <form method="POST" action="/upload" enctype="multipart/form-data">
-                <input type="file" name="file" id="file" required style="display:none;" onchange="document.getElementById('fileName').innerText = 'الملف المحدد: ' + this.files[0].name">
-                <label class="upload-btn-wrapper" for="file">
-                    <span style="font-size: 28px; display: block; margin-bottom: 8px;">📁</span>
-                    <span style="color: var(--primary); font-weight: 600;">انقر لاختيار ملف من حاسوبك</span>
-                    <p id="fileName" style="font-size: 12px; color: var(--text-muted); margin: 8px 0 0 0;"></p>
-                </label>
-                <br>
-                <button type="submit" class="submit-btn">رفع الملف إلى السحابة</button>
-            </form>
-        </div>
+        with get_db() as conn:
+            if action == "register":
+                active_tab = "register"
+                if len(username) < 3:
+                    flash("اسم المستخدم يجب أن يكون 3 أحرف على الأقل.", "error")
+                    return render_template("auth.html", active_tab="register")
+                if len(password) < 4:
+                    flash("كلمة المرور يجب أن تكون 4 أحرف على الأقل.", "error")
+                    return render_template("auth.html", active_tab="register")
+                if password != confirm_password:
+                    flash("كلمتا المرور غير متطابقتين.", "error")
+                    return render_template("auth.html", active_tab="register")
 
-        <div style="margin-bottom:20px;">📂 الصور والمستندات المخزنة في الكلاود:</div>
-        <div class="gallery">
-            {% for image in images %}
-            <div class="img-card">
-                <div class="img-container" onclick="openModal('{{ url_for('uploaded_file', filename=image) }}')">
-                    <img src="{{ url_for('uploaded_file', filename=image) }}" alt="Cloud Image">
-                </div>
-                <div class="img-info">
-                    <span style="font-size:12px; color:#94a3b8; overflow:hidden; text-overflow:ellipsis; max-width:100px; white-space:nowrap;">{{ image }}</span>
-                    <div class="actions">
-                        <span class="badge-view" onclick="openModal('{{ url_for('uploaded_file', filename=image) }}')">عرض</span>
-                        <a href="{{ url_for('delete_file', filename=image) }}" class="badge-delete" onclick="return confirm('هل أنت متأكد من حذف هذه الصورة نهائياً؟');">حذف</a>
-                    </div>
-                </div>
-            </div>
-            {% else %}
-            <p style="color: #64748b;">السحابة فارغة حالياً. قم برفع أول صورة!</p>
-            {% endfor %}
-        </div>
-    </div>
+                exists = conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
+                if exists:
+                    flash("اسم المستخدم مسجل مسبقاً، اختر اسماً آخر.", "error")
+                    return render_template("auth.html", active_tab="register")
 
-    <div id="imageModal" class="modal">
-        <div class="modal-controls">
-            <button class="modal-btn" onclick="zoomIn()">🔍+ تكبير</button>
-            <button class="modal-btn" onclick="zoomOut()">🔍- تصغير</button>
-            <button class="modal-btn" onclick="resetZoom()">🔄 الحجم الأصلي</button>
-            <button class="modal-btn close-btn" onclick="closeModal()">✖ إغلاق</button>
-        </div>
-        <div class="modal-img-wrapper">
-            <img id="modalImg" class="modal-content" src="" alt="Zoomable Image">
-        </div>
-    </div>
+                conn.execute(
+                    "INSERT INTO users (username, password_hash, created_at) VALUES (?, ?, ?)",
+                    (username, generate_password_hash(password), datetime.now().strftime("%Y-%m-%d %H:%M"))
+                )
+                conn.commit()
+                session["user"] = username
+                flash(f"تم إنشاء الحساب بنجاح، أهلاً بك يا {username}!", "success")
+                return redirect(url_for("dashboard"))
 
-    <script>
-        let currentScale = 1;
-        function openModal(imgUrl) {
-            document.getElementById('imageModal').style.display = 'flex';
-            document.getElementById('modalImg').src = imgUrl;
-            resetZoom();
-        }
-        function closeModal() { document.getElementById('imageModal').style.display = 'none'; }
-        function zoomIn() { currentScale += 0.25; applyZoom(); }
-        function zoomOut() { if(currentScale > 0.5) { currentScale -= 0.25; applyZoom(); } }
-        function resetZoom() { currentScale = 1; applyZoom(); }
-        function applyZoom() { document.getElementById('modalImg').style.transform = `scale(${currentScale})`; }
-        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeModal(); });
-    </script>
-</body>
-</html>
-"""
+            else:
+                active_tab = "login"
+                user_row = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+                if user_row and check_password_hash(user_row["password_hash"], password):
+                    session["user"] = username
+                    flash("تم تسجيل الدخول بنجاح إلى السحابة.", "success")
+                    return redirect(url_for("dashboard"))
+                flash("بيانات تسجيل الدخول غير صحيحة.", "error")
 
-@app.route('/', methods=['GET', 'POST'])
-def login():
-    if 'user' in session:
-        return redirect(url_for('dashboard'))
-    
-    error = None
-    if request.method == 'POST':
-        username = request.form.get('username')
-        password = request.form.get('password')
-        
-        if username in USER_CREDENTIALS and USER_CREDENTIALS[username] == password:
-            session['user'] = username
-            return redirect(url_for('dashboard'))
-        else:
-            error = 'اسم المستخدم أو كلمة المرور غير صحيحة'
-            
-    return render_template_string(LOGIN_TEMPLATE, error=error)
+    return render_template("auth.html", active_tab=active_tab)
 
-@app.route('/dashboard')
-def dashboard():
-    if 'user' not in session:
-        return redirect(url_for('login'))
-    
-    images = [f for f in os.listdir(app.config['UPLOAD_FOLDER']) if allowed_file(f)]
-    return render_template_string(DASHBOARD_TEMPLATE, username=session['user'], images=images)
 
-@app.route('/upload', methods=['POST'])
-def upload():
-    if 'user' not in session:
-        return redirect(url_for('login'))
-        
-    if 'file' in request.files:
-        file = request.files['file']
-        if file and file.filename != '' and allowed_file(file.filename):
-            filename = secure_filename(file.filename)
-            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-            
-    return redirect(url_for('dashboard'))
-
-@app.route('/delete/<path:filename>')
-def delete_file(filename):
-    if 'user' not in session:
-        return redirect(url_for('login'))
-        
-    # تأمين المسار وحذف الملف نهائياً من السيرفر
-    safe_filename = secure_filename(filename)
-    file_path = os.path.join(app.config['UPLOAD_FOLDER'], safe_filename)
-    
-    if os.path.exists(file_path):
-        os.remove(file_path)
-        
-    return redirect(url_for('dashboard'))
-
-@app.route('/uploads/<path:filename>')
-def uploaded_file(filename):
-    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
-
-@app.route('/logout')
+@app.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for('login'))
+    return redirect(url_for("auth"))
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    current_user = session["user"]
+    category = request.args.get("category", "all")
+    q = request.args.get("q", "").strip().lower()
+
+    with get_db() as conn:
+        active_rows = conn.execute(
+            "SELECT * FROM files WHERE owner = ? AND is_trashed = 0 ORDER BY id DESC",
+            (current_user,)
+        ).fetchall()
+        trashed_rows = conn.execute(
+            "SELECT * FROM files WHERE owner = ? AND is_trashed = 1 ORDER BY id DESC",
+            (current_user,)
+        ).fetchall()
+
+    stats = {
+        "all": len(active_rows),
+        "images": sum(1 for r in active_rows if r["category"] == "images"),
+        "pdf": sum(1 for r in active_rows if r["category"] == "pdf"),
+        "powerpoint": sum(1 for r in active_rows if r["category"] == "powerpoint"),
+        "excel": sum(1 for r in active_rows if r["category"] == "excel"),
+        "trash": len(trashed_rows),
+    }
+
+    total_bytes = sum(r["size_bytes"] for r in active_rows)
+
+    source_rows = trashed_rows if category == "trash" else active_rows
+    filtered = []
+    for r in source_rows:
+        if category not in ("all", "trash") and r["category"] != category:
+            continue
+        if q and q not in r["original_name"].lower():
+            continue
+        filtered.append({
+            "id": r["id"],
+            "stored_name": r["stored_name"],
+            "name": r["original_name"],
+            "category": r["category"],
+            "ext": r["ext"],
+            "size": format_size(r["size_bytes"]),
+            "uploaded_at": r["uploaded_at"],
+            "is_trashed": bool(r["is_trashed"]),
+        })
+
+    gallery_images = [
+        f for f in filtered if f["category"] == "images" and not f["is_trashed"]
+    ]
+
+    return render_template(
+        "dashboard.html",
+        user=current_user,
+        files=filtered,
+        gallery_images=gallery_images,
+        stats=stats,
+        total_size=format_size(total_bytes),
+        active_category=category,
+        search_query=request.args.get("q", "").strip(),
+    )
+
+
+@app.route("/upload", methods=["POST"])
+@login_required
+def upload():
+    current_user = session["user"]
+    uploaded_files = request.files.getlist("files")
+    if not uploaded_files or all(f.filename == "" for f in uploaded_files):
+        flash("يرجى اختيار ملف أو صورة واحدة على الأقل.", "error")
+        return redirect(url_for("dashboard"))
+
+    saved_count = 0
+    rejected = []
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    with get_db() as conn:
+        for file in uploaded_files:
+            if not file or not file.filename:
+                continue
+            safe_name = secure_filename(file.filename)
+            if not safe_name or not allowed_file(safe_name):
+                rejected.append(file.filename)
+                continue
+
+            ext = safe_name.rsplit(".", 1)[1].lower()
+            category = detect_category(ext)
+            stored_name = f"{uuid.uuid4().hex[:12]}_{safe_name}"
+            dest_path = os.path.join(STORAGE_DIR, stored_name)
+            file.save(dest_path)
+            size_bytes = os.path.getsize(dest_path)
+
+            conn.execute("""
+                INSERT INTO files (owner, stored_name, original_name, category, ext, size_bytes, uploaded_at, is_trashed)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+            """, (current_user, stored_name, safe_name, category, ext.upper(), size
