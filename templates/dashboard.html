@@ -3,92 +3,99 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة السحابة | AetherCloud</title>
+  <title>AetherCloud — مساحة العمل</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
-      font-family: 'Cairo', sans-serif;
-      background-color: #07090f;
-      background-image:
-        radial-gradient(circle at 12% 12%, rgba(56, 189, 248, 0.09), transparent 35%),
-        radial-gradient(circle at 88% 85%, rgba(99, 102, 241, 0.09), transparent 35%);
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: #0b0d11;
+      color: #f3f4f6;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
-<body class="min-h-screen text-slate-100">
-  <header class="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-xl border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
-          </svg>
-        </div>
-        <div>
-          <span class="font-extrabold text-base text-white">AetherCloud</span>
-          <span class="hidden sm:inline-block text-xs text-slate-400 mr-2">• التخزين: <strong class="text-sky-400">{{ total_size }}</strong></span>
-        </div>
+<body class="min-h-screen selection:bg-sky-500/30">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-[#0b0d11]/90 backdrop-blur border-b border-zinc-800/80">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6">
+        <a href="{{ url_for('dashboard') }}" class="flex items-center gap-2.5 text-sm font-bold text-white">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+          <span>AetherCloud</span>
+        </a>
+        <span class="hidden sm:inline-flex items-center gap-1.5 text-xs text-zinc-400 tabular-nums">
+          <span>المساحة المستخدمة:</span>
+          <strong class="text-zinc-200 font-semibold">{{ total_size }}</strong>
+        </span>
       </div>
 
-      <form method="GET" action="{{ url_for('dashboard') }}" class="flex-1 max-w-md hidden md:block">
+      <form method="GET" action="{{ url_for('dashboard') }}" class="flex-1 max-w-sm hidden md:block">
         <input type="hidden" name="category" value="{{ active_category }}" />
         <input
           type="text"
           name="q"
           value="{{ search_query }}"
-          placeholder="ابحث باسم الصورة أو الملف..."
-          class="w-full px-4 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+          placeholder="بحث في الملفات والصور..."
+          class="w-full px-3.5 py-1.5 rounded-lg bg-[#12151c] border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-sky-500 transition"
         />
       </form>
 
       <div class="flex items-center gap-3">
-        <div class="text-left">
-          <div class="text-xs font-bold text-white">{{ user }}</div>
-          <div class="text-[11px] text-emerald-400">حساب نشط</div>
-        </div>
+        <span class="text-xs font-medium text-zinc-300">{{ user }}</span>
+        <span class="h-3.5 w-px bg-zinc-800"></span>
         <a
           href="{{ url_for('logout') }}"
-          class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-white/10 text-xs font-semibold transition"
+          class="text-xs text-zinc-400 hover:text-white transition"
         >
-          خروج
+          تسجيل الخروج
         </a>
       </div>
     </div>
   </header>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <aside class="lg:col-span-3 space-y-2">
-      {% set cats = [
-        ('all', 'جميع الملفات', stats.all, 'text-sky-400'),
-        ('images', 'الصور', stats.images, 'text-emerald-400'),
-        ('pdf', 'ملفات PDF', stats.pdf, 'text-rose-400'),
-        ('powerpoint', 'عروض PowerPoint', stats.powerpoint, 'text-amber-400'),
-        ('excel', 'جداول Excel', stats.excel, 'text-teal-400'),
-        ('trash', 'سلة المحذوفات (استرجاع)', stats.trash, 'text-purple-400')
-      ] %}
-      <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-3 space-y-1">
-        <div class="px-3 py-1.5 text-[11px] font-bold text-slate-400">الأقسام السحابية</div>
-        {% for key, label, count, color_cls in cats %}
+  <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left Sidebar -->
+    <aside class="lg:col-span-3 space-y-4">
+      <nav class="bg-[#12151c] border border-zinc-800/90 rounded-2xl p-2 space-y-0.5">
+        {% set cats = [
+          ('all', 'الكل', stats.all),
+          ('images', 'الصور', stats.images),
+          ('pdf', 'مستندات PDF', stats.pdf),
+          ('powerpoint', 'عروض PowerPoint', stats.powerpoint),
+          ('excel', 'جداول Excel', stats.excel),
+          ('trash', 'سلة المحذوفات', stats.trash)
+        ] %}
+        {% for key, label, count in cats %}
           <a
             href="{{ url_for('dashboard', category=key, q=search_query) }}"
-            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition {{ 'bg-sky-500/15 text-white border border-sky-400/30' if active_category == key else 'text-slate-300 hover:bg-white/5' }}"
+            class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition {{ 'bg-[#1c212b] text-white font-semibold' if active_category == key else 'text-zinc-400 hover:text-zinc-200 hover:bg-[#161a23]' }}"
           >
             <span>{{ label }}</span>
-            <span class="px-2 py-0.5 rounded-lg bg-slate-950/80 text-[11px] {{ color_cls }}">{{ count }}</span>
+            <span class="text-[11px] tabular-nums {{ 'text-sky-400' if active_category == key else 'text-zinc-500' }}">{{ count }}</span>
           </a>
         {% endfor %}
+      </nav>
+
+      <div class="bg-[#12151c]/70 border border-zinc-800/70 rounded-2xl p-4 space-y-2">
+        <div class="text-xs font-semibold text-zinc-200">إدارة الملفات والصور</div>
+        <p class="text-xs text-zinc-500 leading-relaxed">
+          ارفع الصور أو ملفات PDF أو PowerPoint أو Excel. يمكنك معاينة الصور، حفظ أي ملف على جهازك، أو حذفه واسترجاعه من سلة المحذوفات.
+        </p>
       </div>
     </aside>
 
+    <!-- Main Workspace -->
     <main class="lg:col-span-9 space-y-6">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
           <div class="space-y-2">
             {% for category, message in messages %}
-              <div class="text-xs px-4 py-3 rounded-2xl border {{ 'bg-rose-500/10 border-rose-500/30 text-rose-300' if category == 'error' else 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' }}">
+              <div class="text-xs px-4 py-2.5 rounded-xl border {{ 'bg-red-950/50 border-red-800/60 text-red-200' if category == 'error' else 'bg-emerald-950/50 border-emerald-800/60 text-emerald-200' }}">
                 {{ message }}
               </div>
             {% endfor %}
@@ -96,69 +103,73 @@
         {% endif %}
       {% endwith %}
 
+      <!-- Upload Bar -->
       <form
         method="POST"
         action="{{ url_for('upload') }}"
         enctype="multipart/form-data"
-        class="bg-slate-900/75 border border-dashed border-sky-500/30 hover:border-sky-400/60 rounded-3xl p-6 transition"
+        class="bg-[#12151c] border border-zinc-800/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <h2 class="text-base font-extrabold text-white">رفع صور وملفات إلى الحوسبة السحابية</h2>
-            <p class="text-xs text-slate-400 mt-0.5">يدعم الصور، PDF، PowerPoint، Excel — مع إمكانية الاسترجاع والحفظ والحذف</p>
-            <p id="selectedFilesLabel" class="text-xs text-sky-400 mt-2 font-semibold"></p>
-          </div>
+        <div class="min-w-0">
+          <h2 class="text-sm font-bold text-white">رفع ملفات أو صور جديدة</h2>
+          <p class="text-xs text-zinc-500 mt-0.5">الصيغ المدعومة: PNG, JPG, WEBP, PDF, PPT/PPTX, XLS/XLSX/CSV</p>
+          <p id="selectedFilesLabel" class="text-xs text-sky-400 mt-1.5 truncate"></p>
+        </div>
 
-          <div class="flex items-center gap-3 w-full sm:w-auto">
-            <label class="flex-1 sm:flex-initial text-center px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 cursor-pointer transition">
-              اختيار الملفات
-              <input id="fileInput" type="file" name="files" multiple class="hidden" />
-            </label>
-            <button
-              type="submit"
-              class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-sky-500/20 cursor-pointer transition"
-            >
-              رفع إلى السحابة
-            </button>
-          </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <label class="px-3.5 py-2 rounded-xl bg-[#181c26] hover:bg-[#202532] border border-zinc-700/80 text-xs font-medium text-zinc-200 cursor-pointer transition">
+            اختيار ملفات
+            <input id="fileInput" type="file" name="files" multiple class="hidden" />
+          </label>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 text-xs font-bold cursor-pointer transition"
+          >
+            رفع
+          </button>
         </div>
       </form>
 
+      <!-- Image Grid -->
       {% if gallery_images and active_category != 'trash' %}
-        <section class="bg-slate-900/75 border border-white/10 rounded-3xl p-5 space-y-4">
+        <section class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-white">معرض الصور السحابي ({{ gallery_images|length }})</h3>
-            <span class="text-[11px] text-slate-400">استرجاع • حفظ • حذف</span>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">معرض الصور ({{ gallery_images|length }})</h3>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {% for img in gallery_images %}
-              <div class="bg-slate-950/70 border border-white/10 rounded-2xl overflow-hidden flex flex-col">
-                <img
-                  src="{{ url_for('get_file', stored_name=img.stored_name) }}"
-                  alt="{{ img.name }}"
-                  onclick="openLightbox('{{ url_for('get_file', stored_name=img.stored_name) }}', '{{ img.name }}')"
-                  class="w-full h-40 object-cover cursor-pointer hover:opacity-90 transition"
-                />
-                <div class="p-3 flex-1 flex flex-col justify-between gap-2.5">
-                  <div class="text-xs font-bold text-slate-100 truncate" title="{{ img.name }}">{{ img.name }}</div>
-                  <div class="flex items-center gap-1.5 text-[11px]">
+              <div class="group bg-[#12151c] border border-zinc-800/90 rounded-2xl overflow-hidden flex flex-col">
+                <div class="relative aspect-[16/10] bg-[#0b0d11] overflow-hidden">
+                  <img
+                    src="{{ url_for('get_file', stored_name=img.stored_name) }}"
+                    alt="{{ img.name }}"
+                    onclick="openLightbox('{{ url_for('get_file', stored_name=img.stored_name) }}', '{{ img.name }}')"
+                    class="w-full h-full object-cover cursor-pointer group-hover:scale-[1.02] transition duration-200"
+                  />
+                </div>
+                <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-zinc-200 truncate" title="{{ img.name }}">{{ img.name }}</span>
+                    <span class="text-[11px] text-zinc-500 tabular-nums shrink-0">{{ img.size }}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 pt-2 border-t border-zinc-800/70 text-xs">
                     <button
                       type="button"
                       onclick="openLightbox('{{ url_for('get_file', stored_name=img.stored_name) }}', '{{ img.name }}')"
-                      class="flex-1 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-bold cursor-pointer transition"
+                      class="flex-1 py-1.5 rounded-lg bg-[#181c26] hover:bg-[#222836] text-zinc-200 font-medium cursor-pointer transition"
                     >
-                      استرجاع/عرض
+                      عرض
                     </button>
                     <a
                       href="{{ url_for('get_file', stored_name=img.stored_name, download=1) }}"
-                      class="flex-1 text-center py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold transition"
+                      class="flex-1 text-center py-1.5 rounded-lg bg-[#181c26] hover:bg-[#222836] text-sky-400 font-medium transition"
                     >
                       حفظ
                     </a>
                     <form method="POST" action="{{ url_for('move_to_trash', stored_name=img.stored_name) }}">
                       <button
                         type="submit"
-                        class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-bold cursor-pointer transition"
+                        class="px-2.5 py-1.5 rounded-lg bg-[#181c26] hover:bg-red-950/60 text-zinc-400 hover:text-red-300 font-medium cursor-pointer transition"
                       >
                         حذف
                       </button>
@@ -171,43 +182,45 @@
         </section>
       {% endif %}
 
-      <section class="bg-slate-900/75 border border-white/10 rounded-3xl overflow-hidden">
-        <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-white">
-            {{ 'سلة المحذوفات' if active_category == 'trash' else 'قائمة الملفات والمستندات' }} ({{ files|length }})
+      <!-- Files Table -->
+      <section class="bg-[#12151c] border border-zinc-800/90 rounded-2xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-zinc-800/80 flex items-center justify-between">
+          <h3 class="text-xs font-semibold text-zinc-200">
+            {{ 'سلة المحذوفات' if active_category == 'trash' else 'جميع العناصر' }}
           </h3>
+          <span class="text-xs text-zinc-500 tabular-nums">{{ files|length }} عنصر</span>
         </div>
 
         {% if files %}
           <div class="overflow-x-auto">
             <table class="w-full text-right border-collapse">
               <thead>
-                <tr class="border-b border-white/10 text-[11px] text-slate-400 bg-slate-950/40">
-                  <th class="py-3.5 px-5">الاسم</th>
-                  <th class="py-3.5 px-4">النوع</th>
-                  <th class="py-3.5 px-4">الحجم</th>
-                  <th class="py-3.5 px-4">التاريخ</th>
-                  <th class="py-3.5 px-5 text-left">الإجراءات</th>
+                <tr class="border-b border-zinc-800/80 text-[11px] font-medium text-zinc-500 bg-[#0e1117]">
+                  <th class="py-2.5 px-5">الاسم</th>
+                  <th class="py-2.5 px-4">النوع</th>
+                  <th class="py-2.5 px-4">الحجم</th>
+                  <th class="py-2.5 px-4">التاريخ</th>
+                  <th class="py-2.5 px-5 text-left">الإجراء</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-white/5 text-xs">
+              <tbody class="divide-y divide-zinc-800/60 text-xs tabular-nums">
                 {% for f in files %}
-                  <tr class="hover:bg-white/[0.03] transition">
-                    <td class="py-3.5 px-5 font-bold text-slate-100 max-w-xs truncate" title="{{ f.name }}">{{ f.name }}</td>
-                    <td class="py-3.5 px-4">
-                      <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-bold text-sky-300">
+                  <tr class="hover:bg-[#171b24] transition">
+                    <td class="py-3 px-5 font-medium text-zinc-200 max-w-xs truncate" title="{{ f.name }}">{{ f.name }}</td>
+                    <td class="py-3 px-4">
+                      <span class="px-2 py-0.5 rounded bg-[#181c26] border border-zinc-800 text-[11px] font-medium text-zinc-300">
                         {{ f.ext }}
                       </span>
                     </td>
-                    <td class="py-3.5 px-4 text-slate-300">{{ f.size }}</td>
-                    <td class="py-3.5 px-4 text-slate-400">{{ f.uploaded_at }}</td>
-                    <td class="py-3.5 px-5">
+                    <td class="py-3 px-4 text-zinc-400">{{ f.size }}</td>
+                    <td class="py-3 px-4 text-zinc-500">{{ f.uploaded_at }}</td>
+                    <td class="py-3 px-5">
                       <div class="flex items-center justify-end gap-2">
                         {% if f.is_trashed %}
                           <form method="POST" action="{{ url_for('restore_file', stored_name=f.stored_name) }}">
                             <button
                               type="submit"
-                              class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold cursor-pointer transition"
+                              class="px-2.5 py-1 rounded-lg bg-[#181c26] hover:bg-[#222836] text-emerald-400 font-medium cursor-pointer transition"
                             >
                               استرجاع
                             </button>
@@ -215,7 +228,7 @@
                           <form method="POST" action="{{ url_for('delete_permanent', stored_name=f.stored_name) }}" onsubmit="return confirm('حذف نهائي لا يمكن التراجع عنه؟');">
                             <button
                               type="submit"
-                              class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-bold cursor-pointer transition"
+                              class="px-2.5 py-1 rounded-lg bg-[#181c26] hover:bg-red-950/60 text-red-400 font-medium cursor-pointer transition"
                             >
                               حذف نهائي
                             </button>
@@ -225,21 +238,21 @@
                             <a
                               href="{{ url_for('get_file', stored_name=f.stored_name) }}"
                               target="_blank"
-                              class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-bold transition"
+                              class="px-2.5 py-1 rounded-lg bg-[#181c26] hover:bg-[#222836] text-zinc-200 font-medium transition"
                             >
                               عرض
                             </a>
                           {% endif %}
                           <a
                             href="{{ url_for('get_file', stored_name=f.stored_name, download=1) }}"
-                            class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold transition"
+                            class="px-2.5 py-1 rounded-lg bg-[#181c26] hover:bg-[#222836] text-sky-400 font-medium transition"
                           >
                             حفظ
                           </a>
                           <form method="POST" action="{{ url_for('move_to_trash', stored_name=f.stored_name) }}">
                             <button
                               type="submit"
-                              class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold cursor-pointer transition"
+                              class="px-2.5 py-1 rounded-lg bg-[#181c26] hover:bg-red-950/60 text-zinc-400 hover:text-red-300 font-medium cursor-pointer transition"
                             >
                               حذف
                             </button>
@@ -253,19 +266,20 @@
             </table>
           </div>
         {% else %}
-          <div class="py-14 text-center text-slate-400 text-xs">لا توجد عناصر في هذا القسم حالياً.</div>
+          <div class="py-12 text-center text-xs text-zinc-500">لا توجد عناصر في هذا القسم حالياً.</div>
         {% endif %}
       </section>
     </main>
   </div>
 
-  <div id="lightbox" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4" onclick="closeLightbox()">
-    <div class="max-w-3xl w-full bg-slate-900 border border-white/10 rounded-3xl p-4 space-y-3" onclick="event.stopPropagation()">
+  <!-- Image Preview Modal -->
+  <div id="lightbox" class="fixed inset-0 z-50 bg-black/85 hidden items-center justify-center p-4" onclick="closeLightbox()">
+    <div class="max-w-3xl w-full bg-[#12151c] border border-zinc-800 rounded-2xl p-4 space-y-3" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between">
-        <span id="lightboxTitle" class="text-xs font-bold text-white truncate"></span>
-        <button type="button" onclick="closeLightbox()" class="text-xs text-slate-400 hover:text-white cursor-pointer">إغلاق ✕</button>
+        <span id="lightboxTitle" class="text-xs font-semibold text-zinc-200 truncate"></span>
+        <button type="button" onclick="closeLightbox()" class="text-xs text-zinc-400 hover:text-white cursor-pointer">إغلاق</button>
       </div>
-      <img id="lightboxImg" src="" alt="" class="w-full max-h-[75vh] object-contain rounded-2xl bg-slate-950" />
+      <img id="lightboxImg" src="" alt="" class="w-full max-h-[75vh] object-contain rounded-xl bg-[#0b0d11]" />
     </div>
   </div>
 
@@ -278,7 +292,7 @@
         return;
       }
       const names = Array.from(fileInput.files).map(f => f.name);
-      label.textContent = `المحدد (${names.length}): ${names.join('، ')}`;
+      label.textContent = `تم اختيار ${names.length} ملف: ${names.join('، ')}`;
     });
 
     function openLightbox(src, title) {
