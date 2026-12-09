@@ -1,410 +1,305 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة التخزين السحابي الحديثة</title>
-    <style>
-        :root {
-            --bg-color: #090d16;
-            --panel-bg: rgba(30, 41, 59, 0.7);
-            --border-color: rgba(255, 255, 255, 0.1);
-            --accent-glow: rgba(56, 189, 248, 0.15);
-            --primary: #38bdf8;
-            --primary-hover: #0ea5e9;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-color);
-            background-image: radial-gradient(circle at 10% 20%, rgba(2, 132, 199, 0.1) 0%, transparent 40%),
-                              radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
-            color: var(--text-main);
-            margin: 0;
-            padding: 30px;
-            min-height: 100vh;
-            box-sizing: border-box;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--panel-bg);
-            backdrop-filter: blur(12px);
-            padding: 20px 30px;
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            margin-bottom: 30px;
-        }
-
-        .header h2 {
-            margin: 0;
-            font-size: 22px;
-            background: linear-gradient(135deg, #38bdf8, #818cf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            font-size: 14px;
-            color: var(--text-muted);
-        }
-
-        .user-info b {
-            color: var(--text-main);
-        }
-
-        .btn-logout {
-            background: rgba(239, 68, 68, 0.15);
-            color: #f87171;
-            padding: 8px 18px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            transition: all 0.2s ease;
-        }
-
-        .btn-logout:hover {
-            background: #ef4444;
-            color: white;
-        }
-
-        .upload-card {
-            background: var(--panel-bg);
-            backdrop-filter: blur(12px);
-            padding: 35px;
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            text-align: center;
-            margin-bottom: 40px;
-        }
-
-        .upload-card h3 {
-            margin-top: 0;
-            margin-bottom: 8px;
-            font-size: 18px;
-        }
-
-        .upload-card p {
-            color: var(--text-muted);
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-
-        .upload-btn-wrapper {
-            display: inline-block;
-            cursor: pointer;
-            border: 2px dashed rgba(56, 189, 248, 0.4);
-            padding: 25px 40px;
-            border-radius: 12px;
-            background: rgba(2, 132, 199, 0.03);
-            transition: all 0.3s ease;
-            width: 100%;
-            max-width: 450px;
-            box-sizing: border-box;
-        }
-
-        .upload-btn-wrapper:hover {
-            border-color: var(--primary);
-            background: var(--accent-glow);
-        }
-
-        .submit-btn {
-            background: linear-gradient(135deg, #0284c7, #0369a1);
-            border: none;
-            color: white;
-            padding: 12px 30px;
-            border-radius: 10px;
-            font-weight: bold;
-            font-size: 15px;
-            cursor: pointer;
-            margin-top: 20px;
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
-            transition: all 0.2s ease;
-        }
-
-        .submit-btn:hover {
-            background: linear-gradient(135deg, #0ea5e9, #0284c7);
-            transform: translateY(-2px);
-        }
-
-        .section-title {
-            font-size: 18px;
-            margin-bottom: 20px;
-            color: var(--text-main);
-        }
-
-        .gallery {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 20px;
-        }
-
-        .img-card {
-            background: var(--panel-bg);
-            backdrop-filter: blur(12px);
-            border-radius: 14px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .img-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 12px 30px rgba(2, 132, 199, 0.25);
-            border-color: rgba(56, 189, 248, 0.4);
-        }
-
-        .img-container {
-            width: 100%;
-            height: 170px;
-            overflow: hidden;
-            background: #000;
-            cursor: pointer;
-        }
-
-        .img-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.4s ease;
-            display: block;
-        }
-
-        .img-card:hover img {
-            transform: scale(1.06);
-        }
-
-        .img-info {
-            padding: 12px 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .img-card .title {
-            font-size: 13px;
-            color: var(--text-muted);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 150px;
-        }
-
-        .badge-view {
-            font-size: 11px;
-            background: rgba(56, 189, 248, 0.1);
-            color: var(--primary);
-            padding: 5px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            transition: all 0.2s ease;
-        }
-
-        .badge-view:hover {
-            background: var(--primary);
-            color: white;
-        }
-
-        .empty-state {
-            grid-column: 1 / -1;
-            text-align: center;
-            padding: 40px;
-            color: var(--text-muted);
-            background: var(--panel-bg);
-            border-radius: 14px;
-            border: 1px dashed var(--border-color);
-        }
-
-        /* نافذة العرض التفاعلية المكبرة (Modal) */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(8px);
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-        }
-
-        .modal-controls {
-            position: absolute;
-            top: 20px;
-            display: flex;
-            gap: 12px;
-            z-index: 1001;
-        }
-
-        .modal-btn {
-            background: rgba(255, 255, 255, 0.15);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-            backdrop-filter: blur(5px);
-            transition: all 0.2s ease;
-        }
-
-        .modal-btn:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: scale(1.05);
-        }
-
-        .modal-btn.close-btn {
-            background: rgba(239, 68, 68, 0.6);
-            border-color: rgba(239, 68, 68, 0.8);
-        }
-
-        .modal-btn.close-btn:hover {
-            background: rgba(239, 68, 68, 0.9);
-        }
-
-        .modal-img-wrapper {
-            max-width: 90%;
-            max-height: 80vh;
-            overflow: auto;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-top: 50px;
-        }
-
-        .modal-content {
-            max-width: 100%;
-            max-height: 80vh;
-            border-radius: 10px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-            transition: transform 0.25s ease;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة السحابة | AetherCloud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #07090f;
+      background-image:
+        radial-gradient(circle at 12% 12%, rgba(56, 189, 248, 0.09), transparent 35%),
+        radial-gradient(circle at 88% 85%, rgba(99, 102, 241, 0.09), transparent 35%);
+    }
+  </style>
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h2>☁️ Cloud Storage Platform</h2>
-            <div class="user-info">
-                <span>المستخدم الحالي: <b>{{ username if username else session.get('user', 'المسؤول') }}</b></span>
-                <a href="{{ url_for('logout') }}" class="btn-logout">تسجيل خروج</a>
-            </div>
+<body class="min-h-screen text-slate-100">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/80 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+          </svg>
         </div>
-
-        <div class="upload-card">
-            <h3>رفع ملف أو صورة جديدة</h3>
-            <p>قم باختيار صورة من جهازك لتخزينها فوراً على السيرفر السحابي</p>
-            <form method="POST" action="/upload" enctype="multipart/form-data">
-                <input type="file" name="file" id="file" required style="display:none;" onchange="document.getElementById('fileName').innerText = 'الملف المحدد: ' + this.files[0].name">
-                <label class="upload-btn-wrapper" for="file">
-                    <span style="font-size: 28px; display: block; margin-bottom: 8px;">📁</span>
-                    <span style="color: var(--primary); font-weight: 600;">انقر لاختيار ملف من حاسوبك</span>
-                    <p id="fileName" style="font-size: 12px; color: var(--text-muted); margin: 8px 0 0 0;"></p>
-                </label>
-                <br>
-                <button type="submit" class="submit-btn">رفع الملف إلى السحابة</button>
-            </form>
+        <div>
+          <span class="font-extrabold text-base text-white">AetherCloud</span>
+          <span class="hidden sm:inline-block text-xs text-slate-400 mr-2">• التخزين: <strong class="text-sky-400">{{ total_size }}</strong></span>
         </div>
+      </div>
 
-        <div class="section-title">📂 الصور والمستندات المخزنة في الكلاود:</div>
-        <div class="gallery">
-            {% for image in images %}
-            <div class="img-card">
-                <div class="img-container" onclick="openModal('{{ url_for('uploaded_file', filename=image) }}')">
-                    <img src="{{ url_for('uploaded_file', filename=image) }}" alt="Cloud Image" title="انقر للتكبير والتصغير">
-                </div>
-                <div class="img-info">
-                    <span class="title" title="{{ image }}">{{ image }}</span>
-                    <span class="badge-view" onclick="openModal('{{ url_for('uploaded_file', filename=image) }}')">عرض وتكبير</span>
-                </div>
-            </div>
-            {% else %}
-            <div class="empty-state">
-                السحابة فارغة حالياً. قم برفع أول صورة أو ملف لتظهر هنا!
-            </div>
+      <form method="GET" action="{{ url_for('dashboard') }}" class="flex-1 max-w-md hidden md:block">
+        <input type="hidden" name="category" value="{{ active_category }}" />
+        <input
+          type="text"
+          name="q"
+          value="{{ search_query }}"
+          placeholder="ابحث باسم الصورة أو الملف..."
+          class="w-full px-4 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+        />
+      </form>
+
+      <div class="flex items-center gap-3">
+        <div class="text-left">
+          <div class="text-xs font-bold text-white">{{ user }}</div>
+          <div class="text-[11px] text-emerald-400">حساب نشط</div>
+        </div>
+        <a
+          href="{{ url_for('logout') }}"
+          class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-white/10 text-xs font-semibold transition"
+        >
+          خروج
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Sidebar -->
+    <aside class="lg:col-span-3 space-y-2">
+      {% set cats = [
+        ('all', 'جميع الملفات', stats.all, 'text-sky-400'),
+        ('images', 'الصور', stats.images, 'text-emerald-400'),
+        ('pdf', 'ملفات PDF', stats.pdf, 'text-rose-400'),
+        ('powerpoint', 'عروض PowerPoint', stats.powerpoint, 'text-amber-400'),
+        ('excel', 'جداول Excel', stats.excel, 'text-teal-400'),
+        ('trash', 'سلة المحذوفات (استرجاع)', stats.trash, 'text-purple-400')
+      ] %}
+      <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-3 space-y-1">
+        <div class="px-3 py-1.5 text-[11px] font-bold text-slate-400">الأقسام السحابية</div>
+        {% for key, label, count, color_cls in cats %}
+          <a
+            href="{{ url_for('dashboard', category=key, q=search_query) }}"
+            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition {{ 'bg-sky-500/15 text-white border border-sky-400/30' if active_category == key else 'text-slate-300 hover:bg-white/5' }}"
+          >
+            <span>{{ label }}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-slate-950/80 text-[11px] {{ color_cls }}">{{ count }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="lg:col-span-9 space-y-6">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="space-y-2">
+            {% for category, message in messages %}
+              <div class="text-xs px-4 py-3 rounded-2xl border {{ 'bg-rose-500/10 border-rose-500/30 text-rose-300' if category == 'error' else 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' }}">
+                {{ message }}
+              </div>
             {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- Upload Box -->
+      <form
+        method="POST"
+        action="{{ url_for('upload') }}"
+        enctype="multipart/form-data"
+        class="bg-slate-900/75 border border-dashed border-sky-500/30 hover:border-sky-400/60 rounded-3xl p-6 transition"
+      >
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base font-extrabold text-white">رفع صور وملفات إلى الحوسبة السحابية</h2>
+            <p class="text-xs text-slate-400 mt-0.5">يدعم الصور، PDF، PowerPoint، Excel — مع إمكانية الاسترجاع والحفظ والحذف</p>
+            <p id="selectedFilesLabel" class="text-xs text-sky-400 mt-2 font-semibold"></p>
+          </div>
+
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <label class="flex-1 sm:flex-initial text-center px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 cursor-pointer transition">
+              اختيار الملفات
+              <input id="fileInput" type="file" name="files" multiple class="hidden" />
+            </label>
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-sky-500/20 cursor-pointer transition"
+            >
+              رفع إلى السحابة
+            </button>
+          </div>
         </div>
+      </form>
+
+      <!-- Visual Gallery for Images -->
+      {% if gallery_images and active_category != 'trash' %}
+        <section class="bg-slate-900/75 border border-white/10 rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">معرض الصور السحابي ({{ gallery_images|length }})</h3>
+            <span class="text-[11px] text-slate-400">استرجاع • حفظ • حذف</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {% for img in gallery_images %}
+              <div class="bg-slate-950/70 border border-white/10 rounded-2xl overflow-hidden flex flex-col">
+                <img
+                  src="{{ url_for('get_file', stored_name=img.stored_name) }}"
+                  alt="{{ img.name }}"
+                  onclick="openLightbox('{{ url_for('get_file', stored_name=img.stored_name) }}', '{{ img.name }}')"
+                  class="w-full h-40 object-cover cursor-pointer hover:opacity-90 transition"
+                />
+                <div class="p-3 flex-1 flex flex-col justify-between gap-2.5">
+                  <div class="text-xs font-bold text-slate-100 truncate" title="{{ img.name }}">{{ img.name }}</div>
+                  <div class="flex items-center gap-1.5 text-[11px]">
+                    <button
+                      type="button"
+                      onclick="openLightbox('{{ url_for('get_file', stored_name=img.stored_name) }}', '{{ img.name }}')"
+                      class="flex-1 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-bold cursor-pointer transition"
+                    >
+                      استرجاع/عرض
+                    </button>
+                    <a
+                      href="{{ url_for('get_file', stored_name=img.stored_name, download=1) }}"
+                      class="flex-1 text-center py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold transition"
+                    >
+                      حفظ
+                    </a>
+                    <form method="POST" action="{{ url_for('move_to_trash', stored_name=img.stored_name) }}">
+                      <button
+                        type="submit"
+                        class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-bold cursor-pointer transition"
+                      >
+                        حذف
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      <!-- All Files Table -->
+      <section class="bg-slate-900/75 border border-white/10 rounded-3xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-white">
+            {{ 'سلة المحذوفات' if active_category == 'trash' else 'قائمة الملفات والمستندات' }} ({{ files|length }})
+          </h3>
+        </div>
+
+        {% if files %}
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 text-[11px] text-slate-400 bg-slate-950/40">
+                  <th class="py-3.5 px-5">الاسم</th>
+                  <th class="py-3.5 px-4">النوع</th>
+                  <th class="py-3.5 px-4">الحجم</th>
+                  <th class="py-3.5 px-4">التاريخ</th>
+                  <th class="py-3.5 px-5 text-left">الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5 text-xs">
+                {% for f in files %}
+                  <tr class="hover:bg-white/[0.03] transition">
+                    <td class="py-3.5 px-5 font-bold text-slate-100 max-w-xs truncate" title="{{ f.name }}">{{ f.name }}</td>
+                    <td class="py-3.5 px-4">
+                      <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-bold text-sky-300">
+                        {{ f.ext }}
+                      </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-300">{{ f.size }}</td>
+                    <td class="py-3.5 px-4 text-slate-400">{{ f.uploaded_at }}</td>
+                    <td class="py-3.5 px-5">
+                      <div class="flex items-center justify-end gap-2">
+                        {% if f.is_trashed %}
+                          <form method="POST" action="{{ url_for('restore_file', stored_name=f.stored_name) }}">
+                            <button
+                              type="submit"
+                              class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold cursor-pointer transition"
+                            >
+                              استرجاع
+                            </button>
+                          </form>
+                          <form method="POST" action="{{ url_for('delete_permanent', stored_name=f.stored_name) }}" onsubmit="return confirm('حذف نهائي لا يمكن التراجع عنه؟');">
+                            <button
+                              type="submit"
+                              class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-bold cursor-pointer transition"
+                            >
+                              حذف نهائي
+                            </button>
+                          </form>
+                        {% else %}
+                          {% if f.category in ['images', 'pdf'] %}
+                            <a
+                              href="{{ url_for('get_file', stored_name=f.stored_name) }}"
+                              target="_blank"
+                              class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-bold transition"
+                            >
+                              عرض
+                            </a>
+                          {% endif %}
+                          <a
+                            href="{{ url_for('get_file', stored_name=f.stored_name, download=1) }}"
+                            class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold transition"
+                          >
+                            حفظ
+                          </a>
+                          <form method="POST" action="{{ url_for('move_to_trash', stored_name=f.stored_name) }}">
+                            <button
+                              type="submit"
+                              class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-bold cursor-pointer transition"
+                            >
+                              حذف
+                            </button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="py-14 text-center text-slate-400 text-xs">لا توجد عناصر في هذا القسم حالياً.</div>
+        {% endif %}
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4" onclick="closeLightbox()">
+    <div class="max-w-3xl w-full bg-slate-900 border border-white/10 rounded-3xl p-4 space-y-3" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <span id="lightboxTitle" class="text-xs font-bold text-white truncate"></span>
+        <button type="button" onclick="closeLightbox()" class="text-xs text-slate-400 hover:text-white cursor-pointer">إغلاق ✕</button>
+      </div>
+      <img id="lightboxImg" src="" alt="" class="w-full max-h-[75vh] object-contain rounded-2xl bg-slate-950" />
     </div>
+  </div>
 
-    <!-- نافذة التكبير والتصغير المدمجة -->
-    <div id="imageModal" class="modal">
-        <div class="modal-controls">
-            <button class="modal-btn" onclick="zoomIn()">🔍+ تكبير</button>
-            <button class="modal-btn" onclick="zoomOut()">🔍- تصغير</button>
-            <button class="modal-btn" onclick="resetZoom()">🔄 الحجم الأصلي</button>
-            <button class="modal-btn close-btn" onclick="closeModal()">✖ إغلاق</button>
-        </div>
-        <div class="modal-img-wrapper">
-            <img id="modalImg" class="modal-content" src="" alt="Zoomable Image">
-        </div>
-    </div>
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const label = document.getElementById('selectedFilesLabel');
+    fileInput?.addEventListener('change', () => {
+      if (!fileInput.files.length) {
+        label.textContent = '';
+        return;
+      }
+      const names = Array.from(fileInput.files).map(f => f.name);
+      label.textContent = `المحدد (${names.length}): ${names.join('، ')}`;
+    });
 
-    <script>
-        let currentScale = 1;
-
-        function openModal(imgUrl) {
-            const modal = document.getElementById('imageModal');
-            const modalImg = document.getElementById('modalImg');
-            modal.style.display = 'flex';
-            modalImg.src = imgUrl;
-            resetZoom();
-        }
-
-        function closeModal() {
-            document.getElementById('imageModal').style.display = 'none';
-        }
-
-        function zoomIn() {
-            currentScale += 0.25;
-            applyZoom();
-        }
-
-        function zoomOut() {
-            if (currentScale > 0.5) {
-                currentScale -= 0.25;
-                applyZoom();
-            }
-        }
-
-        function resetZoom() {
-            currentScale = 1;
-            applyZoom();
-        }
-
-        function applyZoom() {
-            document.getElementById('modalImg').style.transform = `scale(${currentScale})`;
-        }
-
-        // إغلاق النافذة بضغط مفتاح Escape
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') closeModal();
-        });
-    </script>
+    function openLightbox(src, title) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxTitle').textContent = title;
+      const modal = document.getElementById('lightbox');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  </script>
 </body>
 </html>
