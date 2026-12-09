@@ -3,142 +3,139 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الدخول وإنشاء حساب | AetherCloud</title>
+  <title>AetherCloud — تسجيل الدخول</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
-      font-family: 'Cairo', sans-serif;
-      background-color: #07090f;
-      background-image:
-        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.14), transparent 36%),
-        radial-gradient(circle at 82% 80%, rgba(99, 102, 241, 0.14), transparent 36%);
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: #0b0d11;
+      color: #f3f4f6;
     }
   </style>
 </head>
-<body class="min-h-screen text-slate-100 flex items-center justify-center p-4">
-  <div class="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-3xl p-7 shadow-2xl">
-    <div class="flex items-center gap-3 mb-6">
-      <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-sky-500/20">
-        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
-        </svg>
+<body class="min-h-screen flex items-center justify-center p-4 selection:bg-sky-500/30">
+  <div class="w-full max-w-[420px]">
+    <div class="mb-7">
+      <div class="inline-flex items-center gap-2.5 text-sm font-bold tracking-tight text-white">
+        <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+        <span>AetherCloud</span>
       </div>
-      <div>
-        <h1 class="text-xl font-extrabold text-white">AetherCloud</h1>
-        <p class="text-xs text-slate-400">منصة تخزين سحابي للصور والملفات الأكاديمية</p>
-      </div>
+      <h1 id="authHeading" class="text-2xl font-bold text-white mt-3">مرحباً بعودتك</h1>
+      <p id="authSubheading" class="text-sm text-zinc-400 mt-1">سجّل دخولك للوصول إلى ملفاتك وصورك السحابية.</p>
     </div>
 
-    <div class="grid grid-cols-2 gap-1.5 bg-slate-950/70 p-1.5 rounded-2xl border border-white/10 mb-5">
-      <button
-        type="button"
-        id="tabLogin"
-        onclick="switchTab('login')"
-        class="py-2 rounded-xl text-xs font-extrabold transition cursor-pointer"
-      >
-        تسجيل الدخول
-      </button>
-      <button
-        type="button"
-        id="tabRegister"
-        onclick="switchTab('register')"
-        class="py-2 rounded-xl text-xs font-extrabold transition cursor-pointer"
-      >
-        إنشاء حساب جديد
-      </button>
-    </div>
+    <div class="bg-[#12151c] border border-zinc-800/90 rounded-2xl p-6 shadow-xl">
+      <div class="grid grid-cols-2 bg-[#0b0d11] p-1 rounded-xl border border-zinc-800/80 mb-5">
+        <button
+          type="button"
+          id="tabLogin"
+          onclick="switchTab('login')"
+          class="py-2 text-xs font-semibold rounded-lg transition cursor-pointer"
+        >
+          تسجيل الدخول
+        </button>
+        <button
+          type="button"
+          id="tabRegister"
+          onclick="switchTab('register')"
+          class="py-2 text-xs font-semibold rounded-lg transition cursor-pointer"
+        >
+          حساب جديد
+        </button>
+      </div>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="mb-4 space-y-2">
-          {% for category, message in messages %}
-            <div class="text-xs px-4 py-3 rounded-xl border {{ 'bg-rose-500/10 border-rose-500/30 text-rose-300' if category == 'error' else 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' }}">
-              {{ message }}
-            </div>
-          {% endfor %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mb-4 space-y-2">
+            {% for category, message in messages %}
+              <div class="text-xs px-3.5 py-2.5 rounded-xl border {{ 'bg-red-950/50 border-red-800/60 text-red-200' if category == 'error' else 'bg-emerald-950/50 border-emerald-800/60 text-emerald-200' }}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <form id="formLogin" method="POST" action="{{ url_for('auth', tab='login') }}" class="space-y-4">
+        <input type="hidden" name="action" value="login" />
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">اسم المستخدم</label>
+          <input
+            type="text"
+            name="username"
+            required
+            placeholder="DrKarim"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d11] border border-zinc-800 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-sky-500 transition"
+          />
         </div>
-      {% endif %}
-    {% endwith %}
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">كلمة المرور</label>
+          <input
+            type="password"
+            name="password"
+            required
+            placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d11] border border-zinc-800 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-sky-500 transition"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-2.5 mt-1 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-sm transition cursor-pointer"
+        >
+          متابعة
+        </button>
+      </form>
 
-    <form id="formLogin" method="POST" action="{{ url_for('auth', tab='login') }}" class="space-y-4">
-      <input type="hidden" name="action" value="login" />
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1.5">اسم المستخدم</label>
-        <input
-          type="text"
-          name="username"
-          required
-          placeholder="مثال: DrKarim"
-          class="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
-        />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1.5">كلمة المرور</label>
-        <input
-          type="password"
-          name="password"
-          required
-          placeholder="••••••••"
-          class="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
-        />
-      </div>
-      <button
-        type="submit"
-        class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-sky-500/20 transition cursor-pointer"
-      >
-        دخول إلى السحابة
-      </button>
-    </form>
+      <form id="formRegister" method="POST" action="{{ url_for('auth', tab='register') }}" class="space-y-4 hidden">
+        <input type="hidden" name="action" value="register" />
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">اسم المستخدم</label>
+          <input
+            type="text"
+            name="username"
+            required
+            minlength="3"
+            placeholder="3 أحرف على الأقل"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d11] border border-zinc-800 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-sky-500 transition"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">كلمة المرور</label>
+          <input
+            type="password"
+            name="password"
+            required
+            minlength="4"
+            placeholder="4 أحرف أو أرقام على الأقل"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d11] border border-zinc-800 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-sky-500 transition"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">تأكيد كلمة المرور</label>
+          <input
+            type="password"
+            name="confirm_password"
+            required
+            minlength="4"
+            placeholder="أعد إدخال كلمة المرور"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d11] border border-zinc-800 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-sky-500 transition"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-2.5 mt-1 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-sm transition cursor-pointer"
+        >
+          إنشاء الحساب
+        </button>
+      </form>
+    </div>
 
-    <form id="formRegister" method="POST" action="{{ url_for('auth', tab='register') }}" class="space-y-4 hidden">
-      <input type="hidden" name="action" value="register" />
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1.5">اسم مستخدم جديد</label>
-        <input
-          type="text"
-          name="username"
-          required
-          minlength="3"
-          placeholder="اختر اسم مستخدم (3 أحرف فأكثر)"
-          class="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
-        />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1.5">كلمة المرور</label>
-        <input
-          type="password"
-          name="password"
-          required
-          minlength="4"
-          placeholder="4 أحرف أو أرقام على الأقل"
-          class="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
-        />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1.5">تأكيد كلمة المرور</label>
-        <input
-          type="password"
-          name="confirm_password"
-          required
-          minlength="4"
-          placeholder="أعد كتابة كلمة المرور"
-          class="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
-        />
-      </div>
-      <button
-        type="submit"
-        class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer"
-      >
-        إنشاء الحساب والبدء
-      </button>
-    </form>
-
-    <div class="mt-6 pt-4 border-t border-white/5 text-[11px] text-slate-400 flex items-center justify-between">
-      <span>حساب جاهز: <strong class="text-slate-200">DrKarim</strong> / <strong class="text-slate-200">cloud2026</strong></span>
-      <span>PDF • PPTX • XLSX • صور</span>
+    <div class="mt-5 flex items-center justify-between text-xs text-zinc-500 px-1">
+      <span>حساب جاهز: <span class="text-zinc-300 font-medium">DrKarim</span> / <span class="text-zinc-300 font-medium">cloud2026</span></span>
+      <span>صور • PDF • PPTX • XLSX</span>
     </div>
   </div>
 
@@ -148,16 +145,18 @@
       document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
       document.getElementById('formRegister').classList.toggle('hidden', isLogin);
 
-      const btnLogin = document.getElementById('tabLogin');
-      const btnRegister = document.getElementById('tabRegister');
+      document.getElementById('authHeading').textContent = isLogin ? 'مرحباً بعودتك' : 'إنشاء مساحة جديدة';
+      document.getElementById('authSubheading').textContent = isLogin
+        ? 'سجّل دخولك للوصول إلى ملفاتك وصورك السحابية.'
+        : 'أنشئ حساباً خاصاً لحفظ الصور والمستندات وإدارتها.';
 
-      btnLogin.className = isLogin
-        ? 'py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-white transition cursor-pointer'
-        : 'py-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition cursor-pointer';
+      document.getElementById('tabLogin').className = isLogin
+        ? 'py-2 text-xs font-semibold rounded-lg bg-[#1c212b] text-white transition cursor-pointer'
+        : 'py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 transition cursor-pointer';
 
-      btnRegister.className = !isLogin
-        ? 'py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-white transition cursor-pointer'
-        : 'py-2 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition cursor-pointer';
+      document.getElementById('tabRegister').className = !isLogin
+        ? 'py-2 text-xs font-semibold rounded-lg bg-[#1c212b] text-white transition cursor-pointer'
+        : 'py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 transition cursor-pointer';
     }
     switchTab("{{ active_tab or 'login' }}");
   </script>
