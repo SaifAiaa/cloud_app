@@ -32,7 +32,6 @@
       </div>
     </div>
 
-    <!-- Switch Tabs -->
     <div class="grid grid-cols-2 gap-1.5 bg-slate-950/70 p-1.5 rounded-2xl border border-white/10 mb-5">
       <button
         type="button"
@@ -64,7 +63,6 @@
       {% endif %}
     {% endwith %}
 
-    <!-- Login Form -->
     <form id="formLogin" method="POST" action="{{ url_for('auth', tab='login') }}" class="space-y-4">
       <input type="hidden" name="action" value="login" />
       <div>
@@ -95,7 +93,6 @@
       </button>
     </form>
 
-    <!-- Register Form -->
     <form id="formRegister" method="POST" action="{{ url_for('auth', tab='register') }}" class="space-y-4 hidden">
       <input type="hidden" name="action" value="register" />
       <div>
@@ -140,7 +137,7 @@
     </form>
 
     <div class="mt-6 pt-4 border-t border-white/5 text-[11px] text-slate-400 flex items-center justify-between">
-      <span>حساب تجريبي: <strong class="text-slate-200">DrKarim</strong> / <strong class="text-slate-200">cloud2026</strong></span>
+      <span>حساب جاهز: <strong class="text-slate-200">DrKarim</strong> / <strong class="text-slate-200">cloud2026</strong></span>
       <span>PDF • PPTX • XLSX • صور</span>
     </div>
   </div>
